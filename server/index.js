@@ -5,16 +5,38 @@ require("dotenv").config();
 
 const authRoutes = require("./routes/auth");
 const tripRoutes = require("./routes/trips");
+const path = require("path");
 
 const app = express();
 
 // Middleware
 app.use(cors());
 app.use(express.json());
+// Simple request logger for debugging
+app.use((req, res, next) => {
+  console.log(new Date().toISOString(), req.method, req.originalUrl);
+  next();
+});
 
 // Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/trips", tripRoutes);
+
+// Serve public folder for uploaded fallback images
+// Debug: log file existence for uploads before static serving
+const fs = require('fs');
+app.use((req, res, next) => {
+  if (req.path && req.path.startsWith('/uploads')) {
+    const target = path.join(__dirname, 'public', req.path);
+    try {
+      console.log('STATIC CHECK', req.path, 'exists?', fs.existsSync(target), '->', target);
+    } catch (err) {
+      console.error('STATIC CHECK ERROR', err);
+    }
+  }
+  next();
+});
+app.use(express.static(path.join(__dirname, "public")));
 
 // MongoDB Connection
 const connectToDatabase = async () => {
@@ -49,6 +71,19 @@ app.get("/", (req, res) => {
     message: "TripVault API is running",
     status: "ok",
   });
+});
+
+// Debug: list public uploads (temporary)
+app.get("/debug/list-uploads", (req, res) => {
+  const fs = require('fs');
+  const path = require('path');
+  const uploadsDir = path.join(__dirname, 'public', 'uploads');
+  try {
+    const files = fs.readdirSync(uploadsDir);
+    res.json({ path: uploadsDir, files });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
 });
 
 // Health Check

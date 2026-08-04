@@ -53,6 +53,11 @@ function Dashboard() {
             <h3>{trip.title}</h3>
             <p><strong>Destination:</strong> {trip.destination}</p>
             {trip.description && <p>{trip.description}</p>}
+            {trip.coverImage && (
+              <div style={{ marginTop: 10 }}>
+                <img src={trip.coverImage} alt={trip.title} style={{ width: "100%", maxWidth: 360, borderRadius: 8 }} />
+              </div>
+            )}
             {trip.startDate && <p><strong>Start:</strong> {new Date(trip.startDate).toLocaleDateString()}</p>}
             {trip.endDate && <p><strong>End:</strong> {new Date(trip.endDate).toLocaleDateString()}</p>}
             {trip.rating && <p><strong>Rating:</strong> {trip.rating}/5</p>}
