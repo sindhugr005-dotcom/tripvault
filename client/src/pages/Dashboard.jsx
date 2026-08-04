@@ -55,7 +55,7 @@ function Dashboard() {
             {trip.description && <p>{trip.description}</p>}
             {trip.coverImage && (
               <div style={{ marginTop: 10 }}>
-                <img src={trip.coverImage} alt={trip.title} style={{ width: "100%", maxWidth: 360, borderRadius: 8 }} />
+                <img src={trip.coverImage} alt={trip.title} style={{ width: "100%", maxWidth: 360, borderRadius: 8 }} onError={(e) => { e.target.style.display = 'none'; }} />
               </div>
             )}
             {trip.startDate && <p><strong>Start:</strong> {new Date(trip.startDate).toLocaleDateString()}</p>}
